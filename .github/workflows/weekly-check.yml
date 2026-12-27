@@ -1,0 +1,55 @@
+name: Weekly check
+
+#
+#  Once a week, check whether the published image for build.env is out of
+#  date (upstream commits, base image, security updates), and post the
+#  report as a comment on one open issue.  The comment goes out every
+#  week, even when nothing needs doing, so a missing notification means
+#  the check did not run.  This workflow only reads and reports: it never
+#  builds, pushes or changes build.env.
+#
+on:
+  schedule:
+    - cron: '0 0 * * 1'   # Mondays 00:00 UTC (09:00 JST)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  IMAGE: cayenneryo/freeradius-server
+  UPSTREAM_REPO: FreeRADIUS/freeradius-server
+  #  Suggest moving UPSTREAM_REF once upstream is this many commits ahead.
+  UPSTREAM_THRESHOLD: 200
+  ISSUE_TITLE: Weekly check
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - id: check
+        name: Check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT: report.md
+        run: |
+          .github/scripts/weekly-check.sh
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+      #  One open issue collects the reports.  Close it to start a new one.
+      - name: Post the report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          number=$(gh issue list --state open --limit 100 \
+            --json number,title --jq '.[] | select(.title == env.ISSUE_TITLE) | .number' | head -n 1)
+          if [ -z "$number" ]; then
+            body="Reports from the [Weekly check workflow](${{ github.server_url }}/$GH_REPO/actions/workflows/weekly-check.yml), one comment a week. Each one starts with **Action suggested: yes** or **no**. Close this issue to start a new one."
+            url=$(gh issue create --title "$ISSUE_TITLE" --body "$body")
+            number=${url##*/}
+          fi
+          gh issue comment "$number" --body-file report.md

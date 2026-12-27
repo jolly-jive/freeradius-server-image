@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 概要
 
-FreeRADIUS v4(開発ブランチ)の Docker イメージを `linux/amd64` と `linux/arm64` でビルドし、Docker Hub の `cayenneryo/freeradius-server` へ push するためのリポジトリ。FreeRADIUS のコードは持たない。中身は、ビルド対象を固定する `build.env`、GitHub Actions のワークフロー、README、Docker Hub の overview の元になる `DOCKERHUB.md` のみ。`DOCKERHUB.md` は Docker Hub のウェブ画面に手で貼る(自動では反映しない)。タグの命名や使い方を変えたら、README と合わせて直す。
+FreeRADIUS v4(開発ブランチ)の Docker イメージを `linux/amd64` と `linux/arm64` でビルドし、Docker Hub の `cayenneryo/freeradius-server` へ push するためのリポジトリ。FreeRADIUS のコードは持たない。中身は、ビルド対象を固定する `build.env`、GitHub Actions のワークフロー2本と週1回チェックのスクリプト、README、Docker Hub の overview の元になる `DOCKERHUB.md` のみ。`DOCKERHUB.md` は Docker Hub のウェブ画面に手で貼る(自動では反映しない)。タグの命名や使い方を変えたら、README と合わせて直す。
 
 利用者は Koitohan(`jolly-jive/Koitohan`、このホストでは `/srv/docker`)。Koitohan は `freeradius/build/Dockerfile` の `FROM` でタグだけを固定し、digest は付けない。
 
@@ -14,6 +14,7 @@ FreeRADIUS v4(開発ブランチ)の Docker イメージを `linux/amd64` と `l
 - `.github/workflows/build.yml` は3つのジョブからなる。`config` がタグを決め、`build` がアーキテクチャごとにネイティブランナー(`ubuntu-24.04` / `ubuntu-24.04-arm`)でビルド・テストして digest で push し、`merge` が digest をまとめてタグを付ける。QEMU は使わない。
 - Dockerfile は上流の `scripts/docker/build/<dist>/Dockerfile.service` をそのまま使う。このリポジトリには置かない。
 - プルリクエストではビルドとテストのみ。push は `workflow_dispatch` で `push` を有効にしたときだけ行う。
+- `.github/workflows/weekly-check.yml` は毎週月曜に `.github/scripts/weekly-check.sh` を実行し、公開中のイメージが古くなっていないか(上流のコミット数、ベースイメージ、セキュリティ更新)を Issue「Weekly check」へのコメントで報告する。読むだけで、ビルドも push も `build.env` の変更もしない。上流の Dockerfile は実行用ステージで `apt-get upgrade` をしないので、ベースにあるパッケージはベースが更新されるまで古いまま。スクリプトはそれを「ビルドし直しても直らない」と分けて数える。
 
 ## 守ること
 
