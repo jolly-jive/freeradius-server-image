@@ -12,7 +12,7 @@ FreeRADIUS v4 has not been released. These images are developer builds of a pre-
 ## Tags
 
 ```
-4.0.41575-devel-ubuntu26-3af4e9e-r2
+4.0.41843-devel-ubuntu26-e87f614-r1
 │         │     │        │       └ build number (rebuilds of the same commit)
 │         │     │        └ upstream commit (first 7 hex digits)
 │         │     └ base distribution
