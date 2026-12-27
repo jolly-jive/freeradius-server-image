@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 概要
 
-FreeRADIUS v4(開発ブランチ)の Docker イメージを `linux/amd64` と `linux/arm64` でビルドし、Docker Hub の `cayenneryo/freeradius-server` へ push するためのリポジトリ。FreeRADIUS のコードは持たない。中身は、ビルド対象を固定する `build.env`、GitHub Actions のワークフロー、README のみ。
+FreeRADIUS v4(開発ブランチ)の Docker イメージを `linux/amd64` と `linux/arm64` でビルドし、Docker Hub の `cayenneryo/freeradius-server` へ push するためのリポジトリ。FreeRADIUS のコードは持たない。中身は、ビルド対象を固定する `build.env`、GitHub Actions のワークフロー、README、Docker Hub の overview の元になる `DOCKERHUB.md` のみ。`DOCKERHUB.md` は Docker Hub のウェブ画面に手で貼る(自動では反映しない)。タグの命名や使い方を変えたら、README と合わせて直す。
 
 利用者は Koitohan(`jolly-jive/Koitohan`、このホストでは `/srv/docker`)。Koitohan は `freeradius/build/Dockerfile` の `FROM` でタグだけを固定し、digest は付けない。
 

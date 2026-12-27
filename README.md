@@ -45,6 +45,8 @@ docker run --rm -p 1812:1812/udp -p 1813:1813/udp cayenneryo/freeradius-server:<
 
 The workflow refuses to run if the tag already exists on Docker Hub.
 
+The Docker Hub overview is kept in [`DOCKERHUB.md`](DOCKERHUB.md). Docker Hub does not read it from here: paste it into the repository's overview on Docker Hub by hand when it changes.
+
 ### Repository settings
 
 | Kind     | Name                 | Value                                              |
