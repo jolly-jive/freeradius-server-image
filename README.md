@@ -47,6 +47,15 @@ The workflow refuses to run if the tag already exists on Docker Hub.
 
 The Docker Hub overview is kept in [`DOCKERHUB.md`](DOCKERHUB.md). Docker Hub does not read it from here: paste it into the repository's overview on Docker Hub by hand when it changes.
 
+### Weekly check
+
+The **Weekly check** workflow runs every Monday (and by hand). It does not build or push anything. It compares the published image for `build.env` with upstream and with Ubuntu, and posts a report as a comment on the open issue titled `Weekly check`, creating the issue if there is none. Each report starts with **Action suggested: yes** or **no**:
+
+- **yes** when upstream is at least 200 commits ahead of `UPSTREAM_REF`, when a rebuild would pick up security updates, or when nothing is published for `build.env`.
+- The report also lists the security updates that a rebuild would not pick up, because the package is in the base image and the base image does not have the update yet. The upstream Dockerfile does not upgrade the base image's packages.
+
+The workflow runs [`.github/scripts/weekly-check.sh`](.github/scripts/weekly-check.sh), which also runs locally (it needs `docker`, `curl`, `jq` and `git`). GitHub turns scheduled workflows off after 60 days without activity in the repository: if the weekly comments stop, enable the workflow again on the Actions page.
+
 ### Repository settings
 
 | Kind     | Name                 | Value                                              |
